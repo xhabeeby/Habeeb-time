@@ -1,0 +1,834 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#301a10">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>🍫 Chocolate Work Time</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 0 0 40px;
+      background: #f5ebe0;
+      color: #402719;
+      font-family: Tahoma, Arial, sans-serif;
+      direction: rtl;
+    }
+    .app {
+      max-width: 680px;
+      margin: 0 auto;
+      background: #fffaf3;
+      min-height: 100vh;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+    }
+    .header {
+      background: linear-gradient(120deg, #301a10, #70442c);
+      color: #ffe5c3;
+      padding: 18px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .header h1 { margin: 0; font-size: 20px; }
+    .header small { color: #dfb98e; font-size: 12px; display: block; margin-top: 3px; }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 10px 12px;
+      background: #f7efe4;
+      border-bottom: 1px solid #e5d2bc;
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .tab, .btn {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 8px;
+      background: #ead8c5;
+      color: #51321e;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .tab.active, .primary { background: #603820; color: #fff2df; }
+    .content { padding: 12px 14px 24px; }
+    .month {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #f0e2d2;
+      padding: 10px 12px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+    .month button {
+      background: #fff8ef;
+      border: 0;
+      border-radius: 8px;
+      padding: 8px 14px;
+      color: #56341f;
+      font-size: 16px;
+    }
+    .sync-bar, .email-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: #f7efe4;
+      border: 1px solid #dfc5a9;
+      padding: 10px 12px;
+      border-radius: 11px;
+      margin-bottom: 10px;
+      font-size: 12px;
+    }
+    .email-box input {
+      flex: 1;
+      min-width: 180px;
+      padding: 10px 11px;
+      border: 1px solid #d7bea6;
+      border-radius: 9px;
+      background: #fff;
+      color: #392619;
+      font-size: 13px;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .stat {
+      background: linear-gradient(140deg, #56321f, #8c5b39);
+      border-radius: 13px;
+      padding: 12px;
+      color: #fff;
+    }
+    .stat small { color: #f3d7b8; display: block; margin-bottom: 6px; font-size: 11px; }
+    .stat strong { font-size: 20px; }
+    .stat.total { grid-column: span 2; background: #3c261a; }
+    .stat.paid-stat { background: linear-gradient(140deg, #1f6e3a, #2e8b57); }
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 10px; border: 1px solid #eadbca; }
+    table { width: 100%; border-collapse: collapse; min-width: 490px; background: #fff; }
+    th { background: #ead8c5; color: #51321e; }
+    th, td { padding: 10px 6px; text-align: center; border-bottom: 1px solid #eadbca; font-size: 12px; }
+    tr.paid-row { background: #e7f7ec; }
+    tr.paid-row td, tr.paid-row b, .paid-hours { color: #166534; font-weight: bold; }
+    .paid-check { width: 20px; height: 20px; accent-color: #16a34a; cursor: pointer; }
+    .edit { background: #805337; color: #fff; border: 0; padding: 7px 10px; border-radius: 7px; }
+    .delete { background: #f5dddd; color: #9b3030; border: 0; padding: 7px 10px; border-radius: 7px; margin-right: 3px; }
+    .field { margin: 13px 0; }
+    .field label { display: block; margin-bottom: 7px; font-weight: bold; font-size: 14px; }
+    .field input[type="text"],
+    .field input[type="date"],
+    .field input[type="time"],
+    .field input[type="number"],
+    .field input[type="url"],
+    .field input[type="email"] {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #d7bea6;
+      border-radius: 10px;
+      background: #fff;
+      color: #392619;
+      font-size: 15px;
+    }
+    .suggestions-wrap { margin-top: 8px; }
+    .suggestions-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 12px;
+      color: #6e4b33;
+    }
+    .suggestions { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+    .suggestions button.chip {
+      background: #ead8c5;
+      border: 1px solid #d5b999;
+      padding: 8px 12px;
+      border-radius: 8px;
+      color: #583821;
+      font-size: 13px;
+    }
+    .sugg-editor {
+      background: #f7efe4;
+      border: 1px solid #dfc5a9;
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 8px;
+    }
+    .sugg-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #fff;
+      border: 1px solid #d5b999;
+      border-radius: 8px;
+      padding: 4px 7px;
+      margin: 3px;
+    }
+    .sugg-item input { width: 92px; padding: 5px; border: 1px solid #d7bea6; border-radius: 6px; font-size: 13px; }
+    .sugg-del { background: #fee2e2; color: #991b1b; border: 0; border-radius: 6px; padding: 4px 8px; font-size: 12px; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+    .actions button { flex: 1; min-width: 130px; padding: 12px; font-size: 14px; }
+    .empty { text-align: center; padding: 30px 10px; color: #99775d; }
+    .daychecks { display: flex; flex-wrap: wrap; gap: 10px; }
+    .daychecks label { font-size: 13px; display: inline-flex; align-items: center; gap: 5px; }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <h1>🍫 Chocolate Work Time</h1>
+      <small id="headerSubtitle">نظام حساب وإدارة أوقات العمل (بالساعات)</small>
+    </header>
+    <nav class="tabs">
+      <button class="tab active" data-page="records">📋 السجل</button>
+      <button class="tab" data-page="form">➕ إضافة</button>
+      <button class="tab" data-page="settings">⚙️ الإعدادات</button>
+      <button class="tab" data-page="backup">💾 نسخ</button>
+    </nav>
+    <section class="content" id="content"></section>
+  </main>
+
+  <script>
+  (function () {
+    'use strict';
+
+    const STORAGE_KEY = 'chocolate_work_web_v1';
+    const DEFAULT_WEBHOOK = 'https://script.google.com/macros/s/AKfycbzhrO4kZjdFNM4gHPIMHrdHGAKy-ITfw_NJzT_arakrvigEmPANT47Wm23TkF6eDCzj/exec';
+
+    const defaults = {
+      records: {},
+      settings: {
+        employeeName: '',
+        dailyTargetHours: 8,
+        breakHours: 0.5,
+        startBase: '08:00',
+        workingDays: [1, 2, 3, 4, 5],
+        suggestedStarts: ['07:50', '08:00', '08:10'],
+        suggestedEnds: ['16:20', '16:30', '16:40'],
+        driveWebhookUrl: DEFAULT_WEBHOOK,
+        autoSyncDrive: true,
+        reportEmail: ''
+      },
+      sync: {
+        pendingMonths: [],
+        lastSyncByMonth: {},
+        lastStatus: 'جاهز',
+        lastError: ''
+      }
+    };
+
+    let data = loadData();
+    let currentMonth = new Date().toISOString().slice(0, 7);
+    let page = 'records';
+    let editingDate = null;
+    let editingSuggestions = false;
+    let isSyncing = false;
+    let isSendingEmail = false;
+    let emailStatusMsg = '';
+
+    const $ = id => document.getElementById(id);
+
+    function roundHours(val) {
+      return Number((Math.max(0, Number(val) || 0)).toFixed(2));
+    }
+
+    function normalizeTimeList(list, fallback) {
+      const arr = Array.isArray(list) ? list : fallback;
+      const cleaned = arr.map(t => String(t || '').trim()).filter(t => /^\d{2}:\d{2}$/.test(t));
+      return cleaned.length ? [...new Set(cleaned)] : [...fallback];
+    }
+
+    function loadData() {
+      let parsed = {};
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) parsed = JSON.parse(raw) || {};
+      } catch (_) {}
+
+      const rs = parsed.settings && typeof parsed.settings === 'object' ? parsed.settings : {};
+      const mergedSettings = {
+        ...defaults.settings,
+        ...rs,
+        dailyTargetHours: roundHours(rs.dailyTargetHours ?? (rs.dailyTarget != null ? rs.dailyTarget / 60 : 8)) || 8,
+        breakHours: roundHours(rs.breakHours ?? (rs.breakMinutes != null ? rs.breakMinutes / 60 : 0.5)),
+        suggestedStarts: normalizeTimeList(rs.suggestedStarts, defaults.settings.suggestedStarts),
+        suggestedEnds: normalizeTimeList(rs.suggestedEnds, defaults.settings.suggestedEnds),
+        driveWebhookUrl: (rs.driveWebhookUrl || DEFAULT_WEBHOOK).trim()
+      };
+
+      const rawRecords = parsed.records && typeof parsed.records === 'object' ? parsed.records : {};
+      const records = {};
+      Object.entries(rawRecords).forEach(([date, r]) => {
+        if (!r || typeof r !== 'object') return;
+        records[date] = {
+          start: String(r.start || ''),
+          end: String(r.end || ''),
+          breakHours: roundHours(r.breakHours ?? (r.breakMinutes != null ? r.breakMinutes / 60 : mergedSettings.breakHours)),
+          paid: Boolean(r.paid)
+        };
+      });
+
+      return {
+        records,
+        settings: mergedSettings,
+        sync: { ...defaults.sync, ...(parsed.sync || {}) }
+      };
+    }
+
+    function persist() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function save(options = {}) {
+      const { shouldRender = true, syncMonth = null } = options;
+      persist();
+      if (syncMonth) {
+        queueMonthSync(syncMonth);
+        if (data.settings.autoSyncDrive && data.settings.driveWebhookUrl) {
+          syncPendingMonths();
+        }
+      }
+      if (shouldRender) render();
+    }
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+
+    function today() {
+      const d = new Date();
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    }
+
+    function toDecimalHours(time) {
+      if (!time || !/^\d{2}:\d{2}$/.test(time)) return 0;
+      const [h, m] = time.split(':').map(Number);
+      return h + m / 60;
+    }
+
+    function durationHours(record) {
+      if (!record?.start || !record?.end) return 0;
+      let diff = toDecimalHours(record.end) - toDecimalHours(record.start);
+      if (diff < 0) diff += 24;
+      const br = Number(record.breakHours ?? data.settings.breakHours ?? 0);
+      return roundHours(Math.max(0, diff - br));
+    }
+
+    function formatHours(hours) {
+      return `${roundHours(hours).toFixed(2)} س`;
+    }
+
+    function dayName(date) {
+      return new Date(date + 'T12:00:00').toLocaleDateString('ar', { weekday: 'long' });
+    }
+
+    function monthName(month) {
+      return new Date(month + '-15T12:00:00').toLocaleDateString('ar', { month: 'long', year: 'numeric' });
+    }
+
+    function monthRecords(month = currentMonth) {
+      return Object.entries(data.records)
+        .filter(([date]) => date.startsWith(month))
+        .sort(([a], [b]) => a.localeCompare(b));
+    }
+
+    function totals(month = currentMonth) {
+      const records = monthRecords(month);
+      const target = Number(data.settings.dailyTargetHours || 8);
+      let totalHours = 0, basicHours = 0, extraHours = 0, paidHours = 0, unpaidHours = 0, paidDays = 0;
+
+      records.forEach(([, r]) => {
+        const h = durationHours(r);
+        totalHours = roundHours(totalHours + h);
+        basicHours = roundHours(basicHours + Math.min(h, target));
+        extraHours = roundHours(extraHours + Math.max(0, h - target));
+        if (r.paid) {
+          paidHours = roundHours(paidHours + h);
+          paidDays += 1;
+        } else {
+          unpaidHours = roundHours(unpaidHours + h);
+        }
+      });
+
+      return { totalHours, basicHours, extraHours, paidHours, unpaidHours, paidDays, days: records.length };
+    }
+
+    function escapeHTML(value) {
+      return String(value ?? '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    function buildMonthPayload(month, extra = {}) {
+      const records = monthRecords(month).map(([date, r]) => {
+        const h = durationHours(r);
+        return {
+          date,
+          dayName: dayName(date),
+          start: r.start,
+          end: r.end,
+          breakHours: roundHours(r.breakHours ?? data.settings.breakHours),
+          durationHours: h,
+          durationFormatted: formatHours(h),
+          paid: Boolean(r.paid)
+        };
+      });
+
+      return {
+        app: 'Chocolate Work Time',
+        version: '1.6.0-web',
+        unit: 'hours',
+        employeeName: (data.settings.employeeName || '').trim(),
+        month,
+        monthLabel: monthName(month),
+        exportedAt: new Date().toISOString(),
+        settings: {
+          dailyTargetHours: roundHours(data.settings.dailyTargetHours),
+          breakHours: roundHours(data.settings.breakHours),
+          startBase: data.settings.startBase
+        },
+        totals: totals(month),
+        records,
+        sendEmail: Boolean(extra.sendEmail),
+        recipientEmail: (extra.recipientEmail || '').trim()
+      };
+    }
+
+    function queueMonthSync(month) {
+      if (!data.sync.pendingMonths.includes(month)) {
+        data.sync.pendingMonths.push(month);
+        persist();
+      }
+    }
+
+    function setSyncState(status, error = '') {
+      data.sync.lastStatus = status;
+      data.sync.lastError = error;
+      persist();
+    }
+
+    async function postPayloadToDrive(url, payload) {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const text = await res.text();
+      try {
+        const json = JSON.parse(text);
+        if (json && json.ok === false) throw new Error(json.error || 'فشل من Apps Script');
+        return json;
+      } catch (e) {
+        if (e.message && e.message !== 'Unexpected end of JSON input') throw e;
+        return { ok: true };
+      }
+    }
+
+    async function syncPendingMonths(forceMonth = null) {
+      const url = (data.settings.driveWebhookUrl || '').trim();
+      if (!url) {
+        setSyncState('غير مربوط', 'أضف رابط Apps Script في الإعدادات');
+        render();
+        return;
+      }
+      if (forceMonth) queueMonthSync(forceMonth);
+      if (isSyncing || !data.sync.pendingMonths.length) return;
+
+      isSyncing = true;
+      setSyncState('جاري المزامنة...', '');
+      render();
+
+      const queue = [...data.sync.pendingMonths];
+      for (const month of queue) {
+        try {
+          const payload = buildMonthPayload(month);
+          await postPayloadToDrive(url, payload);
+          data.sync.pendingMonths = data.sync.pendingMonths.filter(m => m !== month);
+          data.sync.lastSyncByMonth[month] = new Date().toISOString();
+          setSyncState(`محفوظ في Drive (${month})`, '');
+        } catch (err) {
+          setSyncState('بانتظار المزامنة', err.message || 'فشل الرفع');
+        }
+      }
+
+      persist();
+      isSyncing = false;
+      render();
+    }
+
+    async function sendMonthPDFEmail(month, recipientEmail) {
+      const url = (data.settings.driveWebhookUrl || '').trim();
+      const email = (recipientEmail || '').trim();
+      if (!url) { alert('يرجى ضبط رابط Google Apps Script في الإعدادات أولاً.'); return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { alert('يرجى إدخال بريد إلكتروني صحيح.'); return; }
+      if (isSendingEmail) return;
+
+      data.settings.reportEmail = email;
+      persist();
+      isSendingEmail = true;
+      emailStatusMsg = 'جاري إرسال PDF...';
+      render();
+
+      try {
+        const payload = buildMonthPayload(month, { sendEmail: true, recipientEmail: email });
+        await postPayloadToDrive(url, payload);
+        emailStatusMsg = `تم إرسال PDF إلى ${email}`;
+        alert(emailStatusMsg);
+      } catch (err) {
+        emailStatusMsg = `فشل الإرسال: ${err.message || 'خطأ'}`;
+        alert(emailStatusMsg);
+      } finally {
+        isSendingEmail = false;
+        render();
+      }
+    }
+
+    function exportMonthPDF(month = currentMonth) {
+      const t = totals(month);
+      const records = monthRecords(month);
+      const emp = data.settings.employeeName ? ` — ${escapeHTML(data.settings.employeeName)}` : '';
+      const avg = t.days ? formatHours(t.totalHours / t.days) : '0.00 س';
+      const rowsHtml = records.length
+        ? records.map(([date, r]) => `
+          <tr class="${r.paid ? 'paid-row' : ''}">
+            <td>${escapeHTML(dayName(date))}</td>
+            <td>${date.slice(8, 10)}/${date.slice(5, 7)}/${date.slice(0, 4)}</td>
+            <td>${escapeHTML(r.start)}</td>
+            <td>${escapeHTML(r.end)}</td>
+            <td>${formatHours(r.breakHours)}</td>
+            <td><strong>${formatHours(durationHours(r))}</strong></td>
+            <td>${r.paid ? '✓ مدفوع' : 'غير مدفوع'}</td>
+          </tr>`).join('')
+        : '<tr><td colspan="7" style="padding:24px;color:#888;">لا توجد أوقات مسجلة لهذا الشهر</td></tr>';
+
+      const html = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>Chocolate Work Time - ${escapeHTML(monthName(month))}</title>
+      <style>
+        *{box-sizing:border-box}body{margin:0;padding:24px;font-family:Tahoma,Arial,sans-serif;color:#382216}
+        .banner{background:#3d2215;color:#ffe5c3;padding:18px 22px;border-radius:14px;margin-bottom:16px}
+        .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+        .card{border:1px solid #dec6ac;background:#fffaf3;border-radius:10px;padding:10px}
+        .card.paid{background:#dcfce7;border-color:#16a34a;color:#166534}
+        table{width:100%;border-collapse:collapse;font-size:12px}
+        th{background:#ead8c5;padding:9px 7px;border:1px solid #dec6ac}
+        td{padding:8px 7px;border:1px solid #eadbca;text-align:center}
+        tr.paid-row td{background:#dcfce7;color:#166534;font-weight:bold}
+        @media print{.banner,th,.card.paid,tr.paid-row td{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+      </style></head><body>
+        <div class="banner"><h1>🍫 تقرير ساعات العمل — ${escapeHTML(monthName(month))}${emp}</h1></div>
+        <div class="grid">
+          <div class="card"><small>الأساسي</small><br><strong>${formatHours(t.basicHours)}</strong></div>
+          <div class="card"><small>الإضافي</small><br><strong>${formatHours(t.extraHours)}</strong></div>
+          <div class="card"><small>الإجمالي</small><br><strong>${formatHours(t.totalHours)}</strong></div>
+          <div class="card paid"><small>المدفوع</small><br><strong>${formatHours(t.paidHours)}</strong></div>
+          <div class="card"><small>غير المدفوع</small><br><strong>${formatHours(t.unpaidHours)}</strong></div>
+          <div class="card"><small>المعدل (${t.days} يوم)</small><br><strong>${avg}</strong></div>
+        </div>
+        <table><thead><tr><th>اليوم</th><th>التاريخ</th><th>البدء</th><th>الخروج</th><th>الاستراحة</th><th>الصافي</th><th>الحالة</th></tr></thead><tbody>${rowsHtml}</tbody></table>
+        <script>window.addEventListener('load',()=>setTimeout(()=>window.print(),250));<\/script>
+      </body></html>`;
+
+      const win = window.open('', '_blank');
+      if (win) {
+        win.document.open();
+        win.document.write(html);
+        win.document.close();
+      } else {
+        alert('اسمح بفتح النوافذ المنبثقة لتصدير PDF.');
+      }
+    }
+
+    function suggestionsBlock(type) {
+      const isStart = type === 'start';
+      const list = isStart ? data.settings.suggestedStarts : data.settings.suggestedEnds;
+      const inputClass = isStart ? 'sugg-input-start' : 'sugg-input-end';
+      const addInputId = isStart ? 'newStartSugg' : 'newEndSugg';
+
+      const editorHtml = editingSuggestions ? `
+        <div class="sugg-editor">
+          <div>
+            ${list.map((t, i) => `
+              <span class="sugg-item">
+                <input type="time" class="${inputClass}" value="${escapeHTML(t)}">
+                <button type="button" class="sugg-del" data-del-sugg="${type}" data-idx="${i}">×</button>
+              </span>`).join('')}
+          </div>
+          <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
+            <input id="${addInputId}" type="time" style="width:120px;padding:6px;border:1px solid #d7bea6;border-radius:7px;">
+            <button type="button" class="btn" data-add-sugg="${type}">+ إضافة</button>
+            <button type="button" class="btn primary" id="saveSuggEdit">حفظ</button>
+          </div>
+        </div>` : '';
+
+      return `
+        <div class="suggestions-wrap">
+          <div class="suggestions-header">
+            <span>ساعات مقترحة:</span>
+            <button type="button" class="btn" id="toggleSuggEdit" style="padding:4px 9px;font-size:11px;">
+              ${editingSuggestions ? 'إغلاق التعديل' : '✏️ تعديل المقترحات'}
+            </button>
+          </div>
+          <div class="suggestions">
+            ${list.map(time => `<button type="button" class="chip" data-time="${type}" data-value="${escapeHTML(time)}">${escapeHTML(time)}</button>`).join('')}
+          </div>
+          ${editorHtml}
+        </div>`;
+    }
+
+    function renderRecords() {
+      const t = totals(currentMonth);
+      const records = monthRecords(currentMonth);
+      const pendingCount = data.sync.pendingMonths.length;
+      const lastSync = data.sync.lastSyncByMonth[currentMonth];
+
+      return `
+        <div class="month">
+          <button id="prev">❮</button>
+          <strong>${monthName(currentMonth)}</strong>
+          <button id="next">❯</button>
+        </div>
+        <div class="sync-bar">
+          <div>
+            <strong>Drive:</strong> ${escapeHTML(data.sync.lastStatus)}
+            ${pendingCount ? `(${pendingCount} بانتظار)` : ''}
+            ${lastSync ? `<br><small>آخر مزامنة: ${new Date(lastSync).toLocaleString('ar')}</small>` : ''}
+            ${data.sync.lastError ? `<br><small style="color:#9b3030;">${escapeHTML(data.sync.lastError)}</small>` : ''}
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn" id="syncMonthBtn">☁️ مزامنة</button>
+            <button class="btn primary" id="pdfMonthBtn">📄 PDF</button>
+          </div>
+        </div>
+        <div class="email-box">
+          <input id="reportEmailInput" type="email" placeholder="البريد الإلكتروني لإرسال PDF..." value="${escapeHTML(data.settings.reportEmail || '')}">
+          <button class="btn primary" id="sendEmailBtn" ${isSendingEmail ? 'disabled' : ''}>${isSendingEmail ? '⏳...' : '✉️ إرسال'}</button>
+          ${emailStatusMsg ? `<small style="width:100%;color:#56341f;">${escapeHTML(emailStatusMsg)}</small>` : ''}
+        </div>
+        <div class="stats">
+          <div class="stat"><small>الدوام الأساسي</small><strong>${formatHours(t.basicHours)}</strong></div>
+          <div class="stat"><small>الدوام الإضافي</small><strong>${formatHours(t.extraHours)}</strong></div>
+          <div class="stat paid-stat"><small>المدفوعة (تم الحصاد)</small><strong>${formatHours(t.paidHours)}</strong></div>
+          <div class="stat"><small>غير المدفوعة</small><strong>${formatHours(t.unpaidHours)}</strong></div>
+          <div class="stat total"><small>إجمالي الساعات (${t.days} يوم / ${t.paidDays} مدفوع)</small><strong>${formatHours(t.totalHours)}</strong></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>مدفوع</th><th>اليوم</th><th>التاريخ</th><th>البدء</th><th>الخروج</th><th>الساعات</th><th>تعديل</th></tr></thead>
+            <tbody>
+              ${records.length ? records.map(([date, r]) => `
+                <tr class="${r.paid ? 'paid-row' : ''}">
+                  <td><input type="checkbox" class="paid-check" data-paid-date="${date}" ${r.paid ? 'checked' : ''}></td>
+                  <td>${dayName(date)}</td>
+                  <td>${date.slice(8, 10)}/${date.slice(5, 7)}/${date.slice(0, 4)}</td>
+                  <td>${escapeHTML(r.start)}</td>
+                  <td>${escapeHTML(r.end)}</td>
+                  <td><span class="${r.paid ? 'paid-hours' : ''}">${formatHours(durationHours(r))}</span></td>
+                  <td>
+                    <button class="edit" data-edit="${date}">✏️</button>
+                    <button class="delete" data-delete="${date}">×</button>
+                  </td>
+                </tr>`).join('') : '<tr><td colspan="7"><div class="empty">🍫 لا توجد أوقات مسجلة لهذا الشهر</div></td></tr>'}
+            </tbody>
+          </table>
+        </div>
+        <div class="actions"><button class="btn primary" id="add">➕ تسجيل يوم عمل جديد</button></div>`;
+    }
+
+    function renderForm() {
+      const r = editingDate ? data.records[editingDate] : {};
+      const date = editingDate || today();
+      const breakVal = r.breakHours != null ? roundHours(r.breakHours) : roundHours(data.settings.breakHours);
+      return `
+        <h3>${editingDate ? '✏️ تعديل يوم العمل' : '➕ تسجيل يوم جديد'}</h3>
+        <div class="field"><label>التاريخ</label><input id="date" type="date" value="${date}"></div>
+        <div class="field"><label>وقت البدء</label><input id="start" type="time" value="${r.start || data.settings.startBase || '08:00'}">${suggestionsBlock('start')}</div>
+        <div class="field"><label>وقت الخروج</label><input id="end" type="time" value="${r.end || '16:30'}">${suggestionsBlock('end')}</div>
+        <div class="field"><label>مدة الاستراحة (بالساعات)</label><input id="break" type="number" step="0.25" min="0" max="24" value="${breakVal}"></div>
+        <div class="field"><label><input id="paid" type="checkbox" ${r.paid ? 'checked' : ''}> تم استلام الراتب / حصاد الساعات (أخضر)</label></div>
+        <div class="stat"><small>صافي وقت الدوام (بالساعات)</small><strong id="preview">--:--</strong></div>
+        <div class="actions">
+          <button class="btn primary" id="saveRecord">💾 حفظ اليوم</button>
+          <button class="btn" id="cancel">إلغاء</button>
+        </div>`;
+    }
+
+    function renderSettings() {
+      return `
+        <h3>⚙️ الإعدادات</h3>
+        <div class="field"><label>اسمك (يظهر في الموقع والتقرير)</label><input id="employeeName" type="text" placeholder="اكتب اسمك هنا..." value="${escapeHTML(data.settings.employeeName || '')}"></div>
+        <div class="field"><label>ساعات الدوام الأساسي اليومي (بالساعات)</label><input id="target" type="number" step="0.25" min="0.25" value="${roundHours(data.settings.dailyTargetHours)}"></div>
+        <div class="field"><label>الاستراحة الافتراضية (بالساعات)</label><input id="defaultBreak" type="number" step="0.25" min="0" value="${roundHours(data.settings.breakHours)}"></div>
+        <div class="field"><label>وقت بداية العمل المعتاد</label><input id="baseStart" type="time" value="${escapeHTML(data.settings.startBase)}"></div>
+        <div class="field"><label>رابط Google Apps Script Web App</label><input id="driveWebhookUrl" type="url" value="${escapeHTML(data.settings.driveWebhookUrl || '')}"></div>
+        <div class="field"><label>البريد الإلكتروني الافتراضي</label><input id="defaultReportEmail" type="email" value="${escapeHTML(data.settings.reportEmail || '')}"></div>
+        <div class="field"><label><input id="autoSyncDrive" type="checkbox" ${data.settings.autoSyncDrive ? 'checked' : ''}> مزامنة تلقائية مع Google Drive عند كل حفظ</label></div>
+        <button class="btn primary" id="saveSettings" style="width:100%;padding:12px;">💾 حفظ الإعدادات</button>`;
+    }
+
+    function renderBackup() {
+      return `
+        <h3>💾 النسخ الاحتياطي</h3>
+        <p>البيانات محفوظة على هذا المتصفح، وتُرفع تلقائياً إلى Google Sheet ملوّن في Google Drive عند المزامنة.</p>
+        <div class="actions">
+          <button class="btn primary" id="pdfMonthBackup">📄 تصدير PDF</button>
+          <button class="btn" id="syncMonthBackup">☁️ رفع الشهر لـ Drive</button>
+        </div>
+        <div class="actions">
+          <button class="btn" id="export">📥 تصدير JSON</button>
+          <button class="btn" id="importButton">📤 استيراد JSON</button>
+          <input id="importFile" type="file" accept=".json,application/json" hidden>
+        </div>`;
+    }
+
+    function updatePreview() {
+      const s = $('start'), e = $('end'), b = $('break'), p = $('preview');
+      if (!s || !e || !b || !p) return;
+      p.textContent = s.value && e.value ? formatHours(durationHours({ start: s.value, end: e.value, breakHours: roundHours(b.value) })) : '--:--';
+    }
+
+    function render() {
+      const sub = $('headerSubtitle');
+      if (sub) {
+        sub.textContent = data.settings.employeeName
+          ? `${data.settings.employeeName} • حساب الساعات`
+          : 'نظام حساب وإدارة أوقات العمل (بالساعات)';
+      }
+      document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.page === page));
+      const c = $('content');
+      if (page === 'records') c.innerHTML = renderRecords();
+      if (page === 'form') { c.innerHTML = renderForm(); updatePreview(); }
+      if (page === 'settings') c.innerHTML = renderSettings();
+      if (page === 'backup') c.innerHTML = renderBackup();
+    }
+
+    document.addEventListener('click', e => {
+      const t = e.target;
+      if (t.matches('[data-page]')) { editingDate = null; editingSuggestions = false; page = t.dataset.page; render(); }
+      if (t.id === 'prev' || t.id === 'next') {
+        const [y, m] = currentMonth.split('-').map(Number);
+        const d = new Date(y, m - 1 + (t.id === 'prev' ? -1 : 1), 1);
+        currentMonth = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+        editingDate = null; render();
+      }
+      if (t.id === 'add') { editingDate = null; page = 'form'; render(); }
+      if (t.dataset.edit) { editingDate = t.dataset.edit; page = 'form'; render(); }
+      if (t.dataset.delete) {
+        const date = t.dataset.delete;
+        if (confirm(`هل تريد حذف سجل ${date}؟`)) {
+          delete data.records[date];
+          save({ syncMonth: date.slice(0, 7) });
+        }
+      }
+      if (t.dataset.time) {
+        const inp = $(t.dataset.time);
+        if (inp) { inp.value = t.dataset.value; updatePreview(); }
+      }
+      if (t.id === 'toggleSuggEdit') { editingSuggestions = !editingSuggestions; render(); }
+      if (t.dataset.addSugg) {
+        const type = t.dataset.addSugg;
+        const val = ($(type === 'start' ? 'newStartSugg' : 'newEndSugg')?.value || '').trim();
+        if (!/^\d{2}:\d{2}$/.test(val)) { alert('أدخل وقتاً صحيحاً'); return; }
+        const key = type === 'start' ? 'suggestedStarts' : 'suggestedEnds';
+        data.settings[key] = [...new Set([...data.settings[key], val])];
+        save();
+      }
+      if (t.dataset.delSugg) {
+        const key = t.dataset.delSugg === 'start' ? 'suggestedStarts' : 'suggestedEnds';
+        const idx = Number(t.dataset.idx);
+        data.settings[key] = data.settings[key].filter((_, i) => i !== idx);
+        save();
+      }
+      if (t.id === 'saveSuggEdit') {
+        const starts = [...document.querySelectorAll('.sugg-input-start')].map(i => i.value.trim()).filter(v => /^\d{2}:\d{2}$/.test(v));
+        const ends = [...document.querySelectorAll('.sugg-input-end')].map(i => i.value.trim()).filter(v => /^\d{2}:\d{2}$/.test(v));
+        if (starts.length) data.settings.suggestedStarts = [...new Set(starts)];
+        if (ends.length) data.settings.suggestedEnds = [...new Set(ends)];
+        editingSuggestions = false;
+        save();
+      }
+      if (t.id === 'cancel') { editingDate = null; page = 'records'; render(); }
+      if (t.id === 'saveRecord') {
+        const date = $('date').value, start = $('start').value, end = $('end').value;
+        const breakHours = roundHours($('break').value), paid = Boolean($('paid')?.checked);
+        if (!date || !start || !end) { alert('يرجى إدخال التاريخ والأوقات.'); return; }
+        let diff = toDecimalHours(end) - toDecimalHours(start);
+        if (diff < 0) diff += 24;
+        if (breakHours > diff) { alert('الاستراحة أطول من مدة الدوام.'); return; }
+        if (editingDate && editingDate !== date) delete data.records[editingDate];
+        data.records[date] = { start, end, breakHours, paid };
+        currentMonth = date.slice(0, 7);
+        editingDate = null;
+        page = 'records';
+        save({ syncMonth: currentMonth });
+      }
+      if (t.id === 'saveSettings') {
+        data.settings.employeeName = ($('employeeName').value || '').trim();
+        data.settings.dailyTargetHours = roundHours($('target').value) || 8;
+        data.settings.breakHours = roundHours($('defaultBreak').value);
+        data.settings.startBase = $('baseStart').value || '08:00';
+        data.settings.driveWebhookUrl = ($('driveWebhookUrl').value || '').trim();
+        data.settings.reportEmail = ($('defaultReportEmail').value || '').trim();
+        data.settings.autoSyncDrive = Boolean($('autoSyncDrive').checked);
+        save();
+        alert('تم حفظ الإعدادات 🍫');
+      }
+      if (t.id === 'pdfMonthBtn' || t.id === 'pdfMonthBackup') exportMonthPDF(currentMonth);
+      if (t.id === 'sendEmailBtn') sendMonthPDFEmail(currentMonth, $('reportEmailInput')?.value || data.settings.reportEmail);
+      if (t.id === 'syncMonthBtn' || t.id === 'syncMonthBackup') syncPendingMonths(currentMonth);
+      if (t.id === 'export') {
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = `Chocolate-Work-${today()}.json`; a.click();
+        URL.revokeObjectURL(url);
+      }
+      if (t.id === 'importButton') $('importFile').click();
+    });
+
+    document.addEventListener('input', e => {
+      if (['start', 'end', 'break'].includes(e.target.id)) updatePreview();
+      if (e.target.id === 'reportEmailInput') {
+        data.settings.reportEmail = e.target.value;
+        persist();
+      }
+    });
+
+    document.addEventListener('change', e => {
+      if (e.target.matches('.paid-check[data-paid-date]')) {
+        const date = e.target.dataset.paidDate;
+        if (data.records[date]) {
+          data.records[date].paid = Boolean(e.target.checked);
+          save({ syncMonth: date.slice(0, 7) });
+        }
+      }
+      if (e.target.id === 'importFile' && e.target.files[0]) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const imported = JSON.parse(reader.result);
+            if (!imported.records || typeof imported.records !== 'object') throw new Error();
+            if (!confirm('سيتم استبدال البيانات الحالية. متابعة؟')) return;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(imported));
+            data = loadData();
+            save();
+            alert('تم الاستيراد بنجاح 🍫');
+            page = 'records'; render();
+          } catch {
+            alert('ملف JSON غير صالح.');
+          }
+        };
+        reader.readAsText(e.target.files[0]);
+      }
+    });
+
+    render();
+  })();
+  </script>
+</body>
+</html>
