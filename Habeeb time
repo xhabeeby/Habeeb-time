@@ -177,8 +177,6 @@
     .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
     .actions button { flex: 1; min-width: 130px; padding: 12px; font-size: 14px; }
     .empty { text-align: center; padding: 30px 10px; color: #99775d; }
-    .daychecks { display: flex; flex-wrap: wrap; gap: 10px; }
-    .daychecks label { font-size: 13px; display: inline-flex; align-items: center; gap: 5px; }
   </style>
 </head>
 <body>
@@ -201,7 +199,7 @@
     'use strict';
 
     const STORAGE_KEY = 'chocolate_work_web_v1';
-    const DEFAULT_WEBHOOK = 'https://script.google.com/macros/s/AKfycbzhrO4kZjdFNM4gHPIMHrdHGAKy-ITfw_NJzT_arakrvigEmPANT47Wm23TkF6eDCzj/exec';
+    const DEFAULT_WEBHOOK = '';
 
     const defaults = {
       records: {},
@@ -382,7 +380,7 @@
 
       return {
         app: 'Chocolate Work Time',
-        version: '1.6.0-web',
+        version: '1.6.1-web',
         unit: 'hours',
         employeeName: (data.settings.employeeName || '').trim(),
         month,
@@ -665,7 +663,7 @@
         <div class="field"><label>ساعات الدوام الأساسي اليومي (بالساعات)</label><input id="target" type="number" step="0.25" min="0.25" value="${roundHours(data.settings.dailyTargetHours)}"></div>
         <div class="field"><label>الاستراحة الافتراضية (بالساعات)</label><input id="defaultBreak" type="number" step="0.25" min="0" value="${roundHours(data.settings.breakHours)}"></div>
         <div class="field"><label>وقت بداية العمل المعتاد</label><input id="baseStart" type="time" value="${escapeHTML(data.settings.startBase)}"></div>
-        <div class="field"><label>رابط Google Apps Script Web App</label><input id="driveWebhookUrl" type="url" value="${escapeHTML(data.settings.driveWebhookUrl || '')}"></div>
+        <div class="field"><label>رابط Google Apps Script Web App</label><input id="driveWebhookUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" value="${escapeHTML(data.settings.driveWebhookUrl || '')}"></div>
         <div class="field"><label>البريد الإلكتروني الافتراضي</label><input id="defaultReportEmail" type="email" value="${escapeHTML(data.settings.reportEmail || '')}"></div>
         <div class="field"><label><input id="autoSyncDrive" type="checkbox" ${data.settings.autoSyncDrive ? 'checked' : ''}> مزامنة تلقائية مع Google Drive عند كل حفظ</label></div>
         <button class="btn primary" id="saveSettings" style="width:100%;padding:12px;">💾 حفظ الإعدادات</button>`;
